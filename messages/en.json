@@ -1768,6 +1768,7 @@
     "provider_openai": "OpenAI service using the model configured by the administrator. Requires OPENAI_API_KEY and may incur usage costs.",
     "provider_anthropic": "Anthropic Claude. Requires ANTHROPIC_API_KEY.",
     "provider_deepseek": "DeepSeek API. Requires DEEPSEEK_API_KEY.",
+    "provider_mistral": "Mistral AI API. Requires MISTRAL_API_KEY (shared with Voxtral STT/TTS).",
     "q_invite": "Can I invite other people?",
     "a_invite": "Yes. From <adminLink>Admin → Users</adminLink>, administrators can create users directly or generate single-use invite links that expire in 48 hours. Public registration depends on the server's <code>ALLOW_REGISTRATION</code> setting.",
     "q_password": "How do I change my password or native language?",

@@ -1768,6 +1768,7 @@
     "provider_openai": "OpenAI 服務使用管理員設定的模型。需要設定 OPENAI_API_KEY，可能會產生使用費用。",
     "provider_anthropic": "Anthropic Claude。需要設定 ANTHROPIC_API_KEY。",
     "provider_deepseek": "DeepSeek API。需要設定 DEEPSEEK_API_KEY。",
+    "provider_mistral": "Mistral AI API。需要設定 MISTRAL_API_KEY（與 Voxtral STT/TTS 共用）。",
     "q_invite": "我可以邀請其他人嗎？",
     "a_invite": "可以。管理員可以在<adminLink>管理後台 → 使用者</adminLink>中直接建立使用者，也可以產生 48 小時內有效的一次性邀請連結。是否開放註冊取決於伺服器的 <code>ALLOW_REGISTRATION</code> 設定。",
     "q_password": "如何修改密碼或母語？",

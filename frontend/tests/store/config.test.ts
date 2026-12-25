@@ -15,6 +15,7 @@ describe('useConfigStore', () => {
       ttsProvider: 'local',
       openaiTtsVoice: 'female',
       geminiTtsVoice: 'female',
+      mistralTtsVoice: 'female',
       maintenanceMode: false,
       dashboardBanner: null,
       loaded: false,
@@ -95,6 +96,26 @@ describe('useConfigStore', () => {
     expect(useConfigStore.getState().ttsProvider).toBe('gemini')
     expect(useConfigStore.getState().geminiTtsVoice).toBe('male')
     expect(useConfigStore.getState().openaiTtsVoice).toBe('female')
+  })
+
+  it('loads the Mistral provider and its independent default voice', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          tts_provider: 'mistral',
+          mistral_tts_voice: 'male',
+          openai_tts_voice: 'female',
+          gemini_tts_voice: 'female',
+        })
+      )
+    )
+
+    await useConfigStore.getState().load()
+
+    expect(useConfigStore.getState().ttsProvider).toBe('mistral')
+    expect(useConfigStore.getState().mistralTtsVoice).toBe('male')
+    expect(useConfigStore.getState().openaiTtsVoice).toBe('female')
+    expect(useConfigStore.getState().geminiTtsVoice).toBe('female')
   })
 
   it('loads closed registration even if the previous state allowed it', async () => {

@@ -1768,6 +1768,7 @@
     "provider_openai": "OpenAI-palvelu ylläpitäjän määrittämällä mallilla. Vaatii OPENAI_API_KEY-avaimen ja voi aiheuttaa käyttökuluja.",
     "provider_anthropic": "Anthropic Claude. Vaatii ANTHROPIC_API_KEY-avaimen.",
     "provider_deepseek": "DeepSeek API. Vaatii DEEPSEEK_API_KEY-avaimen.",
+    "provider_mistral": "Mistral AI API. Vaatii MISTRAL_API_KEY-avaimen (jaetaan Voxtral STT/TTS:n kanssa).",
     "q_invite": "Voinko kutsua muita?",
     "a_invite": "Kyllä. <adminLink>Ylläpito → Käyttäjät</adminLink> -osiossa ylläpitäjät voivat luoda käyttäjiä suoraan tai tehdä kertakäyttöisiä kutsulinkkejä, jotka vanhenevat 48 tunnissa. Julkinen rekisteröityminen riippuu palvelimen <code>ALLOW_REGISTRATION</code>-asetuksesta.",
     "q_password": "Miten vaihdan salasanani tai äidinkieleni?",

@@ -40,6 +40,7 @@ export function ExerciseAudioPlayer({
     tts?.studyPlanId,
     tts ? resolveTtsVoice('openai') : undefined,
     tts ? resolveTtsVoice('gemini') : undefined,
+    tts ? resolveTtsVoice('mistral') : undefined,
   ])
   const [state, setState] = useState<
     'idle' | 'loading' | 'playing' | 'paused' | 'error'

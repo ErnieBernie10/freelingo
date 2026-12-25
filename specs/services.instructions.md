@@ -16,18 +16,21 @@ their service boundary; detailed workflows and eligibility rules belong to the l
 
 ## LLM adapter
 
-`llm_adapter.py` provides provider-neutral access to Ollama, OpenAI, Anthropic, and DeepSeek.
+`llm_adapter.py` provides provider-neutral access to Ollama, OpenAI, Anthropic, DeepSeek, and
+Mistral.
 
-OpenAI uses the Responses API for every LLM request; Ollama and DeepSeek use Chat Completions and
-Anthropic uses its native API. `LLM_PROVIDER` selects the adapter; `OLLAMA_MODEL`, `OPENAI_MODEL`,
-`ANTHROPIC_MODEL`, and `DEEPSEEK_MODEL` select its model. Configure a nonempty model identifier
+OpenAI uses the Responses API for every LLM request; Ollama, DeepSeek, and Mistral use Chat
+Completions (`https://api.mistral.ai/v1` for Mistral) and Anthropic uses its native API.
+`LLM_PROVIDER` selects the adapter; `OLLAMA_MODEL`, `OPENAI_MODEL`, `ANTHROPIC_MODEL`,
+`DEEPSEEK_MODEL`, and `MISTRAL_MODEL` select its model. Configure a nonempty model identifier
 for the active provider in the deployment environment; there is no built-in fallback model.
 At application startup, the adapter validates the model and initializes only the selected LLM
 client before the lifespan's migrations. Cloud chat requires credentials for the inference endpoint:
 a blank key or an OpenAI admin key alone is insufficient. OpenAI and Anthropic honor their own
-SDK authorization header overrides. DeepSeek requires `DEEPSEEK_API_KEY`; neither DeepSeek nor
-Ollama inherits OpenAI custom headers, organization or project, including on per-request client
-copies. Chat credential validation is independent of the speech providers.
+SDK authorization header overrides. DeepSeek requires `DEEPSEEK_API_KEY`; Mistral requires
+`MISTRAL_API_KEY` and consolidates system messages into a single leading `system` entry. Neither
+DeepSeek, Mistral, nor Ollama inherits OpenAI custom headers, organization or project, including on
+per-request client copies. Chat credential validation is independent of the speech providers.
 The client is reused for requests; startup does not contact the provider to
 verify the key or model. Importing the app to generate OpenAPI does not initialize the client.
 Unknown provider names are rejected. `.env.example` is the operator template. Optional
@@ -221,13 +224,14 @@ It does not call a provider or persist anything. The HTTP TTS router invokes it 
 `conversation_id`; other TTS callers
 and the voice pipeline continue supplying their existing text.
 
-`tts_service.py` implements local Kokoro and OpenAI; `gemini_tts_service.py` implements Gemini.
+`tts_service.py` implements local Kokoro and OpenAI; `gemini_tts_service.py` implements Gemini;
+`mistral_tts_service.py` implements Mistral Voxtral.
 All expose `synthesize(text, voice=None, language=None) -> bytes`. `get_tts_audio_format()` supplies
 the selected adapter's output MIME type and extension. OpenAI Realtime delegates each synthesis to
-`openai_realtime_tts.py` and returns WAV, as does Gemini. Kokoro returns MP3.
-Voice selection remains independent of language. OpenAI and Gemini expose logical `female`/`male`
-choices and resolve actual configured voices only in the backend. Model selection, voice mappings,
-and configuration validation are owned by `speech-services.instructions.md`.
+`openai_realtime_tts.py` and returns WAV, as does Gemini. Kokoro and Mistral return MP3.
+Voice selection remains independent of language. OpenAI, Gemini, and Mistral expose logical
+`female`/`male` choices and resolve actual configured voices only in the backend. Model selection,
+voice mappings, and configuration validation are owned by `speech-services.instructions.md`.
 OpenAI previews and Phrasebook use hashed synthesis keys that include the resolved voice and
 the full reading prompt. Phrasebook uses the configured backend default rather than
 a browser preference.

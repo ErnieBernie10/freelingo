@@ -4,14 +4,17 @@ import { resolveTtsVoice } from '@/lib/tts-voice'
 beforeEach(() => localStorage.clear())
 
 describe('provider-aware TTS voice preferences', () => {
-  it('keeps both preferences when switching providers', () => {
+  it('keeps preferences independent when switching providers', () => {
     localStorage.setItem('tts_voice', 'female')
     localStorage.setItem('gemini_tts_voice', 'male')
+    localStorage.setItem('mistral_tts_voice', 'male')
 
     expect(resolveTtsVoice('openai')).toBe('female')
     expect(resolveTtsVoice('gemini')).toBe('male')
+    expect(resolveTtsVoice('mistral')).toBe('male')
     expect(resolveTtsVoice('openai')).toBe('female')
     expect(localStorage.getItem('gemini_tts_voice')).toBe('male')
+    expect(localStorage.getItem('mistral_tts_voice')).toBe('male')
     expect(localStorage.getItem('tts_voice')).toBe('female')
   })
 
@@ -27,6 +30,8 @@ describe('provider-aware TTS voice preferences', () => {
     ['openai', 'tts_voice', 'shimmer'],
     ['gemini', 'gemini_tts_voice', 'nova'],
     ['gemini', 'gemini_tts_voice', 'Kore'],
+    ['mistral', 'mistral_tts_voice', 'nova'],
+    ['mistral', 'mistral_tts_voice', 'gb_jane_neutral'],
   ])(
     'ignores an incompatible stored or explicit voice for %s',
     (provider, key, voice) => {
@@ -39,6 +44,7 @@ describe('provider-aware TTS voice preferences', () => {
   it.each([
     ['openai', 'tts_voice', 'female', 'male'],
     ['gemini', 'gemini_tts_voice', 'male', 'female'],
+    ['mistral', 'mistral_tts_voice', 'male', 'female'],
   ])(
     'prefers a compatible explicit voice for %s',
     (provider, key, stored, explicit) => {
@@ -50,9 +56,11 @@ describe('provider-aware TTS voice preferences', () => {
 
   it('leaves default selection to the backend without a user preference', () => {
     expect(resolveTtsVoice('gemini')).toBeUndefined()
+    expect(resolveTtsVoice('mistral')).toBeUndefined()
     expect(resolveTtsVoice('openai')).toBeUndefined()
     localStorage.setItem('tts_voice', 'female')
     expect(resolveTtsVoice('gemini')).toBeUndefined()
+    expect(resolveTtsVoice('mistral')).toBeUndefined()
   })
 
   it('retains the existing local-provider request behavior', () => {

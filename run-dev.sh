@@ -2,6 +2,7 @@
 # Sensible vars read from macOS Keychain — never touch disk
 # export ANTHROPIC_API_KEY=$(security find-generic-password -a anthropic -s freelingo -w 2>/dev/null)
 # export DEEPSEEK_API_KEY=$(security find-generic-password -a deepseek -s freelingo -w 2>/dev/null)
+# export MISTRAL_API_KEY=$(security find-generic-password -a mistral -s freelingo -w 2>/dev/null)
 export GEMINI_API_KEY=$(security find-generic-password -a gemini -s freelingo -w 2>/dev/null)
 export OPENAI_API_KEY=$(security find-generic-password -a openai -s freelingo -w 2>/dev/null)
 export POSTGRES_PASSWORD=$(security find-generic-password -a postgres -s freelingo -w 2>/dev/null)
@@ -12,6 +13,7 @@ missing=false
 required_vars=(
   # ANTHROPIC_API_KEY
   # DEEPSEEK_API_KEY
+  # MISTRAL_API_KEY
   GEMINI_API_KEY
   OPENAI_API_KEY
   POSTGRES_PASSWORD
@@ -31,6 +33,7 @@ if [ "$missing" = true ]; then
   echo "Save them first:"
   echo "  security add-generic-password -U -a anthropic -s freelingo -w"
   echo "  security add-generic-password -U -a deepseek  -s freelingo -w"
+  echo "  security add-generic-password -U -a mistral   -s freelingo -w"
   echo "  security add-generic-password -U -a gemini    -s freelingo -w"
   echo "  security add-generic-password -U -a openai    -s freelingo -w"
   echo "  security add-generic-password -U -a postgres  -s freelingo -w"

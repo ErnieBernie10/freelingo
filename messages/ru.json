@@ -1768,6 +1768,7 @@
     "provider_openai": "Сервис OpenAI с моделью, настроенной администратором. Требует OPENAI_API_KEY; использование может быть платным.",
     "provider_anthropic": "Anthropic Claude. Требует ANTHROPIC_API_KEY.",
     "provider_deepseek": "DeepSeek API. Требует DEEPSEEK_API_KEY.",
+    "provider_mistral": "API Mistral AI. Требует MISTRAL_API_KEY (общий с Voxtral STT/TTS).",
     "q_invite": "Могу ли я пригласить других?",
     "a_invite": "Да. В разделе <adminLink>Администрирование → Пользователи</adminLink> администраторы могут создавать пользователей напрямую или генерировать одноразовые ссылки-приглашения, срок действия которых истекает через 48 часов. Открытая регистрация зависит от настройки сервера <code>ALLOW_REGISTRATION</code>.",
     "q_password": "Как изменить пароль или родной язык?",

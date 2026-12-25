@@ -1768,6 +1768,7 @@
     "provider_openai": "OpenAI のサービスで、管理者が設定したモデルを使用します。OPENAI_API_KEY が必要で、利用料が発生する場合があります。",
     "provider_anthropic": "Anthropic の Claude を使用します。ANTHROPIC_API_KEY が必要です。",
     "provider_deepseek": "DeepSeek API を使用します。DEEPSEEK_API_KEY が必要です。",
+    "provider_mistral": "Mistral AI API を使用します。MISTRAL_API_KEY が必要です（Voxtral STT/TTS と共有）。",
     "q_invite": "ほかの人を招待できますか？",
     "a_invite": "はい。管理者は<adminLink>管理画面 → ユーザー</adminLink>から、ユーザーを直接作成するか、48 時間有効で 1 回だけ使える招待リンクを発行できます。招待なしで登録できるかどうかは、サーバーの <code>ALLOW_REGISTRATION</code> 設定によります。",
     "q_password": "パスワードや母語はどこで変更できますか？",

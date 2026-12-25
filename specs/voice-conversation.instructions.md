@@ -59,11 +59,12 @@ mode at connection time. They are not refreshed globally during the session, exc
 native language before each normal user turn.
 
 The frontend resolves independent voice preferences for the selected provider: `tts_voice` for
-OpenAI and `gemini_tts_voice` for Gemini, both accepting only logical `female`/`male` choices.
+OpenAI, `gemini_tts_voice` for Gemini, and `mistral_tts_voice` for Mistral, all accepting only
+logical `female`/`male` choices.
 Stored OpenAI provider voice names are ignored; the backend default applies until a logical
 preference is selected. The backend maps the logical choice to its configured actual provider voice.
-Invalid WebSocket voice choices fall back to the configured provider default for both OpenAI and
-Gemini; local TTS uses its configured voice. HTTP voice validation is stricter, as defined in
+Invalid WebSocket voice choices fall back to the configured provider default for OpenAI, Gemini, and
+Mistral; local TTS uses its configured voice. HTTP voice validation is stricter, as defined in
 `speech-services.instructions.md`.
 
 Changing the authenticated user or authentication session invalidates pending startup and ends an

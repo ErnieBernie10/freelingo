@@ -68,6 +68,7 @@ export default function FAQPage() {
     ['openai', t('provider_openai')],
     ['anthropic', t('provider_anthropic')],
     ['deepseek', t('provider_deepseek')],
+    ['mistral', t('provider_mistral')],
   ]
 
   const sections: FAQSection[] = [

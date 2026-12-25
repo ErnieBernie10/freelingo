@@ -30,6 +30,7 @@ Create the credentials in macOS Keychain from the terminal:
 ```bash
 security add-generic-password -U -a anthropic -s freelingo -w
 security add-generic-password -U -a deepseek  -s freelingo -w
+security add-generic-password -U -a mistral   -s freelingo -w
 security add-generic-password -U -a gemini    -s freelingo -w
 security add-generic-password -U -a openai    -s freelingo -w
 security add-generic-password -U -a postgres  -s freelingo -w
@@ -42,6 +43,7 @@ the secret out of shell history. The account names map to these environment vari
 
 - `anthropic`: `ANTHROPIC_API_KEY`.
 - `deepseek`: `DEEPSEEK_API_KEY`.
+- `mistral`: `MISTRAL_API_KEY`.
 - `gemini`: `GEMINI_API_KEY`.
 - `openai`: `OPENAI_API_KEY`.
 - `postgres`: `POSTGRES_PASSWORD`.
@@ -49,7 +51,7 @@ the secret out of shell history. The account names map to these environment vari
 - `secretkey`: `SECRET_KEY`, the application's JWT signing secret.
 
 `run-dev.sh` loads the `gemini`, `openai`, `postgres`, `redis`, and `secretkey` entries automatically and
-requires all five. Anthropic and DeepSeek have commented exports and entries in
+requires all five. Anthropic, DeepSeek, and Mistral have commented exports and entries in
 `required_vars`; uncomment both lines for each provider you enable. The script loads its key from
 Keychain and checks that it is present before starting Compose. Select the active providers in
 `.env.dev` and keep secret values out of that file.

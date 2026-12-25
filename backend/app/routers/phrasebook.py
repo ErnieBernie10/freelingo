@@ -33,6 +33,7 @@ from app.schemas.phrasebook import (
 from app.services.gemini_tts_service import GeminiTTSService
 from app.services.language_helpers import get_language_name, get_native_language_name
 from app.services.llm_adapter import LLMError, llm_adapter
+from app.services.mistral_tts_service import MistralTTSService
 from app.services.prompts.phrasebook import build_phrasebook_native_help_prompt
 from app.services.resource_native_help import (
     calculate_source_hash,
@@ -262,7 +263,7 @@ async def get_phrase_audio(
         f"{language}:{category_id}:{phrase_index}:{phrase.text}".encode()
     ).hexdigest()[:16]
     tts_service = getattr(request.app.state, "tts_service", None)
-    if isinstance(tts_service, (GeminiTTSService, OpenAITTSService)):
+    if isinstance(tts_service, (GeminiTTSService, MistralTTSService, OpenAITTSService)):
         cache_key = tts_service.get_cache_key(phrase.text, language=language)
     audio_dir = os.path.join(settings.AUDIO_STORAGE_PATH, "phrasebook", iso)
     extension, media_type = get_tts_audio_format(tts_service)

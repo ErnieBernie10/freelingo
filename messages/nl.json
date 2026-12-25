@@ -1768,6 +1768,7 @@
     "provider_openai": "OpenAI-dienst met het door de beheerder ingestelde model. Vereist OPENAI_API_KEY en kan gebruikskosten met zich meebrengen.",
     "provider_anthropic": "Anthropic Claude. Vereist ANTHROPIC_API_KEY.",
     "provider_deepseek": "DeepSeek API. Vereist DEEPSEEK_API_KEY.",
+    "provider_mistral": "Mistral AI API. Vereist MISTRAL_API_KEY (gedeeld met Voxtral STT/TTS).",
     "q_invite": "Kan ik anderen uitnodigen?",
     "a_invite": "Ja. Via <adminLink>Admin → Gebruikers</adminLink> kunnen beheerders direct gebruikers aanmaken of eenmalige uitnodigingslinks genereren die na 48 uur verlopen. Openbare registratie hangt af van de serverinstelling <code>ALLOW_REGISTRATION</code>.",
     "q_password": "Hoe verander ik mijn wachtwoord of moedertaal?",

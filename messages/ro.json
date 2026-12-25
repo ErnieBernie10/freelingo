@@ -1768,6 +1768,7 @@
     "provider_openai": "Serviciul OpenAI cu modelul configurat de administrator. Necesită OPENAI_API_KEY și poate genera costuri de utilizare.",
     "provider_anthropic": "Anthropic Claude. Necesită ANTHROPIC_API_KEY.",
     "provider_deepseek": "DeepSeek API. Necesită DEEPSEEK_API_KEY.",
+    "provider_mistral": "API Mistral AI. Necesită MISTRAL_API_KEY (partajat cu Voxtral STT/TTS).",
     "q_invite": "Pot invita pe alții?",
     "a_invite": "Da. Din <adminLink>Admin → Utilizatori</adminLink>, administratorii pot crea utilizatori direct sau pot genera linkuri de invitație de unică folosință care expiră după 48 de ore. Înregistrarea publică depinde de setarea <code>ALLOW_REGISTRATION</code> a serverului.",
     "q_password": "Cum îmi schimb parola sau limba maternă?",

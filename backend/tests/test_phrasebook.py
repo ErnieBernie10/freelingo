@@ -382,7 +382,7 @@ async def test_polish_language_returns_polish_categories(client, test_user):
     assert any(c["situation"] == "Powitania i pożegnania" for c in categories)
 
 
-@pytest.mark.parametrize("provider", ["local", "openai", "gemini"])
+@pytest.mark.parametrize("provider", ["local", "openai", "gemini", "mistral"])
 @pytest.mark.parametrize(
     "language", ["/app/unexpected", "../../escape", "en/../../../escape", "..\\escape", "xx-XX", ""]
 )

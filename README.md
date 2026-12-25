@@ -230,11 +230,12 @@ Production microphone access requires the HTTPS setup described below.
 
 ### AI providers
 
-- **Language model:** `LLM_PROVIDER` selects `ollama`, `openai`, `anthropic`, or `deepseek`.
-  Set the selected provider's model in `.env` and supply credentials if required.
+- **Language model:** `LLM_PROVIDER` selects `ollama`, `openai`, `anthropic`, `deepseek`, or
+  `mistral`. Set the selected provider's model in `.env` and supply credentials if required.
   There is no fallback model; see [.env.example](.env.example).
-- **Speech:** `TTS_PROVIDER` selects `local` (Kokoro), `openai`, or `gemini`; `STT_PROVIDER`
-  independently selects `local` (faster-whisper) or `openai`. See [speech setup](#configuring-tts--stt).
+- **Speech:** `TTS_PROVIDER` selects `local` (Kokoro), `openai`, `gemini`, or `mistral` (Voxtral);
+  `STT_PROVIDER` independently selects `local` (faster-whisper), `openai`, or `mistral` (Voxtral).
+  See [speech setup](#configuring-tts--stt).
 
 <details>
 <summary><strong>OpenAI and Anthropic model settings</strong></summary>
@@ -245,7 +246,7 @@ Production microphone access requires the HTTPS setup described below.
 - Optional `OPENAI_REASONING_EFFORT` applies to OpenAI chat, memory-tool turns, and content generation.
   Leave it empty for the model default. Values are `none`, `minimal`, `low`, `medium`, `high`, `xhigh`,
   and `max`, subject to model support; there are no model-specific overrides.
-- Ollama and DeepSeek use Chat Completions; Anthropic uses its native API.
+- Ollama, DeepSeek, and Mistral use Chat Completions; Anthropic uses its native API.
 - `ANTHROPIC_MAX_TOKENS` must fit the selected model's output limit.
 
 See the [service contracts](specs/services.instructions.md) for provider behavior.
@@ -338,10 +339,13 @@ such as HTTPS or localhost; ordinary HTTP access through a server IP does not pr
 
 TTS and STT are required services, selected independently via `.env`.
 
-- `TTS_PROVIDER=local` uses Kokoro-FastAPI; `openai` uses OpenAI TTS; `gemini` uses Gemini TTS.
-- `STT_PROVIDER=local` uses faster-whisper; `openai` uses the OpenAI transcription API.
+- `TTS_PROVIDER=local` uses Kokoro-FastAPI; `openai` uses OpenAI TTS; `gemini` uses Gemini TTS;
+  `mistral` uses Mistral Voxtral TTS.
+- `STT_PROVIDER=local` uses faster-whisper; `openai` uses the OpenAI transcription API; `mistral`
+  uses the Mistral Voxtral transcription API.
 - `OPENAI_API_KEY` is required when either service uses OpenAI.
 - `GEMINI_API_KEY` is required only when `TTS_PROVIDER=gemini`.
+- `MISTRAL_API_KEY` is required when LLM, TTS, or STT uses Mistral.
 
 ### Local speech
 
@@ -379,15 +383,32 @@ OpenAI TTS generates WAV audio. The backend opens an outbound WebSocket to the p
 `/realtime` endpoint. Any outbound proxy or API gateway must support that upgrade;
 the browser's `/ws/conversation` route serves a separate connection.
 
-Settings offers female/male choices for both cloud TTS
+Settings offers female/male choices for cloud TTS
 providers, with independent preferences. Operators configure the OpenAI mappings through
 `OPENAI_TTS_FEMALE_VOICE` and `OPENAI_TTS_MALE_VOICE`.
 `OPENAI_TTS_VOICE` selects the default logical choice. Existing provider-name preferences
 are ignored until a new choice is saved.
 
 For Gemini TTS, select `TTS_PROVIDER=gemini` and set both `GEMINI_API_KEY` and `GEMINI_TTS_MODEL`
-on the backend. Configurable female/male voices produce native WAV audio. STT remains an
-independent local or OpenAI choice. Settings stores the Gemini voice preference separately from OpenAI.
+on the backend. Configurable female/male voices produce native WAV audio. Settings stores the Gemini
+voice preference separately from OpenAI.
+
+To run the entire stack (LLM, TTS, and STT) on Mistral with a single API key and no local speech
+containers:
+
+```env
+LLM_PROVIDER=mistral
+TTS_PROVIDER=mistral
+STT_PROVIDER=mistral
+MISTRAL_API_KEY=...
+MISTRAL_MODEL=mistral-small-latest
+MISTRAL_TTS_MODEL=voxtral-mini-tts-3-1
+MISTRAL_STT_MODEL=voxtral-mini-transcribe-3-1
+```
+
+For higher-accuracy offline transcription, set `MISTRAL_STT_MODEL=voxtral-small-transcribe-3-1`.
+Mistral TTS returns MP3 audio and maps logical female/male choices via `MISTRAL_TTS_FEMALE_VOICE`
+(`gb_jane_neutral`) and `MISTRAL_TTS_MALE_VOICE` (`gb_oliver_neutral`).
 
 OpenAI speech services reuse `OPENAI_API_KEY` when OpenAI is also the LLM provider. See [.env.example](.env.example) for
 available settings and [the speech-services specification](specs/speech-services.instructions.md) for

@@ -61,7 +61,8 @@ from app.routers import config as config_router
 from app.routers import health as health_router
 from app.services.gemini_tts_service import GeminiTTSService
 from app.services.llm_adapter import llm_adapter
-from app.services.stt_service import OpenAISTTService, WhisperSTTService
+from app.services.mistral_tts_service import MistralTTSService
+from app.services.stt_service import MistralSTTService, OpenAISTTService, WhisperSTTService
 from app.services.tts_service import KokoroTTSService, OpenAITTSService
 
 
@@ -111,6 +112,15 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
             male_voice=settings.GEMINI_TTS_MALE_VOICE,
             timeout=settings.GEMINI_TTS_TIMEOUT_SECONDS,
         )
+    elif settings.TTS_PROVIDER == "mistral":
+        app.state.tts_service = MistralTTSService(
+            api_key=settings.MISTRAL_API_KEY,
+            model=settings.MISTRAL_TTS_MODEL,
+            voice=settings.MISTRAL_TTS_VOICE,
+            female_voice=settings.MISTRAL_TTS_FEMALE_VOICE,
+            male_voice=settings.MISTRAL_TTS_MALE_VOICE,
+            timeout=settings.MISTRAL_TTS_TIMEOUT_SECONDS,
+        )
     else:
         app.state.tts_service = KokoroTTSService(settings.TTS_BASE_URL, settings.TTS_VOICE)
 
@@ -120,6 +130,11 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
         app.state.stt_service = OpenAISTTService(
             api_key=settings.OPENAI_API_KEY,
             model=settings.OPENAI_STT_MODEL,
+        )
+    elif settings.STT_PROVIDER == "mistral":
+        app.state.stt_service = MistralSTTService(
+            api_key=settings.MISTRAL_API_KEY,
+            model=settings.MISTRAL_STT_MODEL,
         )
     else:
         app.state.stt_service = WhisperSTTService(settings.STT_BASE_URL)

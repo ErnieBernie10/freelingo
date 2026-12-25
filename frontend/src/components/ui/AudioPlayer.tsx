@@ -59,6 +59,7 @@ export function AudioPlayer({
   const voicePreferences = JSON.stringify([
     resolveTtsVoice('openai', voice),
     resolveTtsVoice('gemini', voice),
+    resolveTtsVoice('mistral', voice),
   ])
 
   const releaseAudio = useCallback(() => {

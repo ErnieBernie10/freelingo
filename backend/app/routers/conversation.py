@@ -234,7 +234,7 @@ async def conversation_ws(
         client_conversation_id_raw = auth_msg.get(
             "conversation_id"
         )  # optional: reserved for future API use
-        if settings.TTS_PROVIDER in {"openai", "gemini"}:
+        if settings.TTS_PROVIDER in {"openai", "gemini", "mistral"}:
             if not isinstance(voice_pref, str) or voice_pref not in CLOUD_TTS_VOICES:
                 voice_pref = ""
         else:

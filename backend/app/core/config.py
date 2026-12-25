@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     ALLOW_REGISTRATION: bool = True
     FIRST_USER_IS_ADMIN: bool = True
     BLOCKED_EMAIL_DOMAINS: list[str] = []
-    LLM_PROVIDER: Literal["ollama", "openai", "anthropic", "deepseek"] = "ollama"
+    LLM_PROVIDER: Literal["ollama", "openai", "anthropic", "deepseek", "mistral"] = "ollama"
     OLLAMA_BASE_URL: str = "http://host.docker.internal:11434"
     OLLAMA_MODEL: str = ""
     EXERCISE_GENERATION_TIMEOUT_SECONDS: int = Field(default=600, ge=1)
@@ -27,7 +27,9 @@ class Settings(BaseSettings):
     ANTHROPIC_MAX_TOKENS: int = 8192
     DEEPSEEK_API_KEY: str = ""
     DEEPSEEK_MODEL: str = ""
-    TTS_PROVIDER: Literal["local", "openai", "gemini"] = "local"
+    MISTRAL_API_KEY: str = ""
+    MISTRAL_MODEL: str = ""
+    TTS_PROVIDER: Literal["local", "openai", "gemini", "mistral"] = "local"
     TTS_BASE_URL: str = "http://kokoro:8880"
     TTS_VOICE: str = "af_heart"
     OPENAI_TTS_MODEL: str = ""
@@ -41,9 +43,15 @@ class Settings(BaseSettings):
     GEMINI_TTS_FEMALE_VOICE: str = "Kore"
     GEMINI_TTS_MALE_VOICE: str = "Puck"
     GEMINI_TTS_TIMEOUT_SECONDS: float = Field(default=50.0, gt=0, allow_inf_nan=False)
-    STT_PROVIDER: Literal["local", "openai"] = "local"
+    MISTRAL_TTS_MODEL: str = ""
+    MISTRAL_TTS_VOICE: Literal["female", "male"] = "female"
+    MISTRAL_TTS_FEMALE_VOICE: str = "gb_jane_neutral"
+    MISTRAL_TTS_MALE_VOICE: str = "gb_oliver_neutral"
+    MISTRAL_TTS_TIMEOUT_SECONDS: float = Field(default=50.0, gt=0, allow_inf_nan=False)
+    STT_PROVIDER: Literal["local", "openai", "mistral"] = "local"
     STT_BASE_URL: str = "http://whisper:9000"
     OPENAI_STT_MODEL: str = ""
+    MISTRAL_STT_MODEL: str = ""
     RATE_LIMIT_ENABLED: bool = True
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
     COOKIE_SECURE: bool = False
