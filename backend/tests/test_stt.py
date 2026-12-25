@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from app.main import app
-from app.services.stt_service import OpenAISTTService, WhisperSTTService
+from app.services.stt_service import MistralSTTService, OpenAISTTService, WhisperSTTService
 
 LANGUAGE_CASES = [
     ("en-US", "en"),
@@ -262,4 +262,103 @@ async def test_local_stt_forwards_required_language(monkeypatch) -> None:
         params={"output": "json", "language": "de", "task": "transcribe"},
         files={"audio_file": ("recording.wav", b"wav-bytes", "audio/wav")},
         timeout=60.0,
+    )
+
+
+@pytest.mark.asyncio
+async def test_mistral_stt_forwards_required_language_and_hides_transcript_in_logs(
+    monkeypatch, caplog
+) -> None:
+    response = httpx.Response(
+        200,
+        json={"model": "voxtral-mini-transcribe-3-1", "text": " Bonjour le monde. "},
+        request=httpx.Request("POST", "https://api.mistral.ai/v1/audio/transcriptions"),
+    )
+    post = AsyncMock(return_value=response)
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    service = MistralSTTService(api_key="test-mistral-key", model="voxtral-mini-transcribe-3-1")
+
+    with caplog.at_level("INFO"):
+        text = await service.transcribe(
+            b"wav-bytes",
+            "recording.wav",
+            "audio/wav",
+            language="fr",
+        )
+
+    assert text == "Bonjour le monde."
+    assert "Bonjour le monde." not in caplog.text
+    assert "test-mistral-key" not in caplog.text
+    post.assert_awaited_once_with(
+        "https://api.mistral.ai/v1/audio/transcriptions",
+        headers={"Authorization": "Bearer test-mistral-key"},
+        data={"model": "voxtral-mini-transcribe-3-1", "language": "fr"},
+        files={"file": ("recording.wav", b"wav-bytes", "audio/wav")},
+        timeout=60.0,
+    )
+
+    language_parameter = signature(MistralSTTService.transcribe).parameters["language"]
+    assert language_parameter.kind is Parameter.KEYWORD_ONLY
+    assert language_parameter.default is Parameter.empty
+
+
+@pytest.mark.parametrize("api_key", ["", "   "])
+def test_mistral_stt_requires_api_key(api_key) -> None:
+    with pytest.raises(ValueError, match="MISTRAL_API_KEY"):
+        MistralSTTService(api_key=api_key, model="voxtral-mini-transcribe-3-1")
+
+
+@pytest.mark.parametrize("model", ["", "   "])
+def test_mistral_stt_requires_model(model) -> None:
+    with pytest.raises(ValueError, match="MISTRAL_STT_MODEL"):
+        MistralSTTService(api_key="test-mistral-key", model=model)
+
+
+@pytest.mark.parametrize("language", ["", "   "])
+@pytest.mark.asyncio
+async def test_mistral_stt_rejects_empty_language(monkeypatch, language) -> None:
+    post = AsyncMock()
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    service = MistralSTTService(api_key="test-mistral-key", model="voxtral-small-transcribe-3-1")
+
+    with pytest.raises(ValueError, match="ISO 639-1"):
+        await service.transcribe(b"wav-bytes", language=language)
+    post.assert_not_awaited()
+
+
+@pytest.mark.parametrize("payload", [[], {}, {"text": None}, {"text": 123}])
+@pytest.mark.asyncio
+async def test_mistral_stt_rejects_invalid_response_payload(monkeypatch, payload) -> None:
+    response = httpx.Response(
+        200,
+        json=payload,
+        request=httpx.Request("POST", "https://api.mistral.ai/v1/audio/transcriptions"),
+    )
+    monkeypatch.setattr(httpx.AsyncClient, "post", AsyncMock(return_value=response))
+    service = MistralSTTService(api_key="test-mistral-key", model="voxtral-mini-transcribe-3-1")
+
+    with pytest.raises(RuntimeError, match="invalid transcription payload"):
+        await service.transcribe(b"wav-bytes", language="en")
+
+
+@pytest.mark.parametrize("status_code", [200, 401], ids=["ok", "unauthorized"])
+@pytest.mark.asyncio
+async def test_mistral_stt_health_checks_models_endpoint(monkeypatch, status_code) -> None:
+    url = "https://api.mistral.ai/v1/models"
+    response = httpx.Response(status_code, request=httpx.Request("GET", url))
+    get = AsyncMock(return_value=response)
+    monkeypatch.setattr(httpx.AsyncClient, "get", get)
+    service = MistralSTTService(api_key="test-mistral-key", model="voxtral-mini-transcribe-3-1")
+
+    if status_code == 200:
+        await service.health()
+    else:
+        with pytest.raises(httpx.HTTPStatusError) as exc:
+            await service.health()
+        assert exc.value.response.status_code == 401
+
+    get.assert_awaited_once_with(
+        url,
+        headers={"Authorization": "Bearer test-mistral-key"},
+        timeout=5.0,
     )

@@ -1768,6 +1768,7 @@
     "provider_openai": "OpenAI-tjänst med modellen som administratören har valt. Kräver OPENAI_API_KEY och kan medföra användningskostnader.",
     "provider_anthropic": "Anthropic Claude. Kräver ANTHROPIC_API_KEY.",
     "provider_deepseek": "DeepSeek API. Kräver DEEPSEEK_API_KEY.",
+    "provider_mistral": "Mistral AI API. Kräver MISTRAL_API_KEY (delas med Voxtral STT/TTS).",
     "q_invite": "Kan jag bjuda in andra?",
     "a_invite": "Ja. Under <adminLink>Administration → Användare</adminLink> kan administratörer skapa användare direkt eller generera inbjudningslänkar för engångsbruk som går ut efter 48 timmar. Offentlig registrering beror på serverns inställning <code>ALLOW_REGISTRATION</code>.",
     "q_password": "Hur ändrar jag lösenord eller modersmål?",

@@ -1768,6 +1768,7 @@
     "provider_openai": "Služba OpenAI používá model nastavený správcem. Vyžaduje OPENAI_API_KEY a používání může být zpoplatněno.",
     "provider_anthropic": "Claude od společnosti Anthropic. Vyžaduje ANTHROPIC_API_KEY.",
     "provider_deepseek": "API služby DeepSeek. Vyžaduje DEEPSEEK_API_KEY.",
+    "provider_mistral": "Mistral AI API. Vyžaduje MISTRAL_API_KEY (sdílený s Voxtral STT/TTS).",
     "q_invite": "Můžu pozvat další lidi?",
     "a_invite": "Ano. V části <adminLink>Správa → Uživatelé</adminLink> mohou správci přímo vytvářet účty nebo vystavovat jednorázové odkazy s pozvánkou, které platí 48 hodin. Dostupnost veřejné registrace závisí na nastavení <code>ALLOW_REGISTRATION</code> na serveru.",
     "q_password": "Jak si změním heslo nebo mateřský jazyk?",

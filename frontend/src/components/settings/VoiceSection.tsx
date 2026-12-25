@@ -24,6 +24,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
   const ttsProvider = useConfigStore((s) => s.ttsProvider)
   const openaiTtsVoice = useConfigStore((s) => s.openaiTtsVoice)
   const geminiTtsVoice = useConfigStore((s) => s.geminiTtsVoice)
+  const mistralTtsVoice = useConfigStore((s) => s.mistralTtsVoice)
   const configLoaded = useConfigStore((s) => s.loaded)
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
 
@@ -50,7 +51,11 @@ export function VoiceSection({ title }: { title?: string } = {}) {
 
   useEffect(() => {
     const defaultVoice =
-      ttsProvider === 'gemini' ? geminiTtsVoice : openaiTtsVoice
+      ttsProvider === 'gemini'
+        ? geminiTtsVoice
+        : ttsProvider === 'mistral'
+          ? mistralTtsVoice
+          : openaiTtsVoice
     setSelectedVoice(
       resolveTtsVoice(ttsProvider) ??
         TTS_VOICES.find((voice) => voice === defaultVoice) ??
@@ -64,6 +69,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
     ttsProvider,
     openaiTtsVoice,
     geminiTtsVoice,
+    mistralTtsVoice,
     configLoaded,
     cleanupPreview,
   ])

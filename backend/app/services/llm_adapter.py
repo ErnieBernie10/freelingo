@@ -32,8 +32,18 @@ MAX_CONTEXT_TOKENS = {
     "openai": 128000,
     "anthropic": 200000,
     "deepseek": 128000,
+    "mistral": 128000,
     "ollama": 8192,
 }
+
+
+def _consolidate_system_messages(messages: list[dict]) -> list[dict]:
+    """Merge system messages into a single leading message for strict chat validators."""
+    system_parts = [m["content"] for m in messages if m["role"] == "system"]
+    other_messages = [m for m in messages if m["role"] != "system"]
+    if not system_parts:
+        return other_messages
+    return [{"role": "system", "content": "\n\n".join(system_parts)}, *other_messages]
 
 
 class LLMError(Exception):
@@ -650,7 +660,7 @@ class LLMAdapter:
             headers, _ = build_anthropic_headers(client.default_headers, client._custom_headers)
         else:
             client = self.client
-            if self.provider in {"ollama", "deepseek"}:
+            if self.provider in {"ollama", "deepseek", "mistral"}:
                 return
             headers = {
                 name.lower(): value
@@ -689,6 +699,14 @@ class LLMAdapter:
                 raise ValueError("LLM_PROVIDER=deepseek requires DEEPSEEK_API_KEY to be set")
             return _CompatibleChatClient(
                 base_url="https://api.deepseek.com/v1",
+                api_key=api_key,
+            )
+        if self.provider == "mistral":
+            api_key = self._settings.MISTRAL_API_KEY.strip()
+            if not api_key:
+                raise ValueError("LLM_PROVIDER=mistral requires MISTRAL_API_KEY to be set")
+            return _CompatibleChatClient(
+                base_url="https://api.mistral.ai/v1",
                 api_key=api_key,
             )
         return None
@@ -839,9 +857,11 @@ class LLMAdapter:
                 sdk_max_retries=sdk_max_retries,
             )
 
-        # For Ollama and DeepSeek (OpenAI-compatible Chat Completions):
+        # For Ollama, DeepSeek, and Mistral (OpenAI-compatible Chat Completions):
         # pass stream_options so the final chunk includes token usage.
         # Defensively build kwargs to stay compatible with older SDK versions.
+        if self.provider == "mistral":
+            messages = _consolidate_system_messages(messages)
         extra: dict = {}
         if stream:
             extra["stream_options"] = {"include_usage": True}

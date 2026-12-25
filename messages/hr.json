@@ -1768,6 +1768,7 @@
     "provider_openai": "Usluga OpenAI s modelom koji je konfigurirao administrator. Zahtijeva OPENAI_API_KEY i može stvarati troškove korištenja.",
     "provider_anthropic": "Anthropic Claude. Potreban je ANTHROPIC_API_KEY.",
     "provider_deepseek": "DeepSeek API. Potreban je DEEPSEEK_API_KEY.",
+    "provider_mistral": "Mistral AI API. Potreban je MISTRAL_API_KEY (dijeli se s Voxtral STT/TTS).",
     "q_invite": "Mogu li pozvati druge?",
     "a_invite": "Da. U odjeljku <adminLink>Administracija → Korisnici</adminLink> administratori mogu izravno stvarati korisnike ili generirati jednokratne poveznice za poziv koje istječu nakon 48 sati. Javna registracija ovisi o postavci poslužitelja <code>ALLOW_REGISTRATION</code>.",
     "q_password": "Kako mijenjam lozinku ili materinski jezik?",

@@ -52,9 +52,12 @@ def test_operational_settings_load_without_model_defaults(monkeypatch):
         "OPENAI_MODEL",
         "ANTHROPIC_MODEL",
         "DEEPSEEK_MODEL",
+        "MISTRAL_MODEL",
         "GEMINI_TTS_MODEL",
         "OPENAI_TTS_MODEL",
+        "MISTRAL_TTS_MODEL",
         "OPENAI_STT_MODEL",
+        "MISTRAL_STT_MODEL",
     )
     for field in model_fields:
         monkeypatch.delenv(field, raising=False)
@@ -64,14 +67,14 @@ def test_operational_settings_load_without_model_defaults(monkeypatch):
         assert getattr(config, field) == ""
 
 
-@pytest.mark.parametrize("selector", ["LLM_PROVIDER", "STT_PROVIDER"])
+@pytest.mark.parametrize("selector", ["LLM_PROVIDER", "TTS_PROVIDER", "STT_PROVIDER"])
 def test_unknown_provider_rejected_when_loading_settings(monkeypatch, selector):
     monkeypatch.setenv(selector, "unknown")
     with pytest.raises(ValidationError, match=selector):
         Settings(_env_file=None)
 
 
-@pytest.mark.parametrize("provider", ["ollama", "openai", "anthropic", "deepseek"])
+@pytest.mark.parametrize("provider", ["ollama", "openai", "anthropic", "deepseek", "mistral"])
 @pytest.mark.parametrize("model", ["", "   "])
 async def test_missing_selected_model_prevents_client_creation(monkeypatch, provider, model):
     field = f"{provider.upper()}_MODEL"
@@ -101,7 +104,7 @@ async def test_missing_llm_model_stops_lifespan_before_migrations(monkeypatch):
     migrations.assert_not_called()
 
 
-@pytest.mark.parametrize("provider", ["openai", "deepseek", "anthropic"])
+@pytest.mark.parametrize("provider", ["openai", "deepseek", "mistral", "anthropic"])
 async def test_missing_chat_credentials_stop_startup(monkeypatch, provider):
     field = f"{provider.upper()}_API_KEY"
     migrations = Mock()
@@ -130,7 +133,7 @@ async def test_missing_chat_credentials_stop_startup(monkeypatch, provider):
     migrations.assert_not_called()
 
 
-@pytest.mark.parametrize("provider", ["ollama", "openai", "deepseek", "anthropic"])
+@pytest.mark.parametrize("provider", ["ollama", "openai", "deepseek", "mistral", "anthropic"])
 def test_initialize_reuses_only_selected_client(monkeypatch, provider):
     openai_factory = Mock()
     anthropic_factory = Mock()
@@ -200,6 +203,12 @@ def test_initialize_rejects_missing_effective_chat_credentials(
             "authorization: Bearer test-openai-only",
             "Bearer test-deepseek-key",
         ),
+        (
+            "mistral",
+            "test-mistral-key",
+            "authorization: Bearer test-openai-only",
+            "Bearer test-mistral-key",
+        ),
         ("ollama", "", "authorization: Bearer test-openai-only", "Bearer ollama"),
         ("anthropic", "", "X-Api-Key: test-custom-key", None),
         (
@@ -266,7 +275,7 @@ async def test_chat_and_structured_output_send_only_provider_credentials(
     assert len(requests) == 2
     for request in requests:
         assert request.headers.get("Authorization") == expected_authorization
-        if provider in {"deepseek", "ollama"}:
+        if provider in {"deepseek", "mistral", "ollama"}:
             assert "X-Provider-Private" not in request.headers
             assert "OpenAI-Organization" not in request.headers
             assert "OpenAI-Project" not in request.headers
@@ -274,6 +283,13 @@ async def test_chat_and_structured_output_send_only_provider_credentials(
             assert request.headers["X-Provider-Private"] == "test-custom-value"
         if provider == "deepseek":
             assert request.url.host == "api.deepseek.com"
+        if provider == "mistral":
+            assert request.url.host == "api.mistral.ai"
+            body = json.loads(request.content)
+            roles = [m["role"] for m in body["messages"]]
+            assert roles.count("system") <= 1
+            if "system" in roles:
+                assert roles[0] == "system"
         if expected_authorization is None:
             assert request.headers["X-Api-Key"] == "test-custom-key"
 

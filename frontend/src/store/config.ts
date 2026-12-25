@@ -20,6 +20,7 @@ interface ConfigStore {
   ttsProvider: string
   openaiTtsVoice: string
   geminiTtsVoice: string
+  mistralTtsVoice: string
   maintenanceMode: boolean
   priceMonthly: number
   priceYearly: number
@@ -41,6 +42,7 @@ export const useConfigStore = create<ConfigStore>((set, get) => ({
   ttsProvider: 'local',
   openaiTtsVoice: 'female',
   geminiTtsVoice: 'female',
+  mistralTtsVoice: 'female',
   maintenanceMode: false,
   priceMonthly: 0.0,
   priceYearly: 0.0,
@@ -83,6 +85,7 @@ export const useConfigStore = create<ConfigStore>((set, get) => ({
           ttsProvider: data.tts_provider ?? 'local',
           openaiTtsVoice: data.openai_tts_voice ?? 'female',
           geminiTtsVoice: data.gemini_tts_voice ?? 'female',
+          mistralTtsVoice: data.mistral_tts_voice ?? 'female',
           maintenanceMode: data.maintenance_mode ?? false,
           priceMonthly: data.price_monthly ?? 0.0,
           priceYearly: data.price_yearly ?? 0.0,

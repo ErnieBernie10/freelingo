@@ -20,6 +20,7 @@ from app.schemas.auth import SUPPORTED_UI_LOCALES
 from app.schemas.tts_stt import CLOUD_TTS_VOICES, ContextualTTSRequest, TTSRequest
 from app.services.chat_markdown import chat_markdown_to_speech
 from app.services.gemini_tts_service import GeminiTTSService
+from app.services.mistral_tts_service import MistralTTSService
 from app.services.prompts.common import TUTOR_DISPLAY_NAME
 from app.services.tour_audio import get_tour_audio
 from app.services.tts_service import OpenAITTSService, get_tts_audio_format
@@ -47,7 +48,7 @@ async def tour_narration(
     if locale not in SUPPORTED_UI_LOCALES or step not in {f"step{i}" for i in range(1, 8)}:
         raise HTTPException(status_code=404, detail="Unknown tour narration")
     if (
-        settings.TTS_PROVIDER in {"openai", "gemini"}
+        settings.TTS_PROVIDER in {"openai", "gemini", "mistral"}
         and body.voice
         and body.voice not in CLOUD_TTS_VOICES
     ):
@@ -156,7 +157,7 @@ async def voice_preview(
     current_user: User = Depends(get_current_user),
 ) -> FileResponse:
     """Return a cached preview for a voice of the selected cloud TTS provider."""
-    if settings.TTS_PROVIDER not in {"openai", "gemini"}:
+    if settings.TTS_PROVIDER not in {"openai", "gemini", "mistral"}:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Voice preview is only available with cloud TTS",
@@ -177,13 +178,16 @@ async def voice_preview(
     if isinstance(tts_service, GeminiTTSService):
         key = tts_service.get_cache_key(_PREVIEW_TEXT, voice, "en-GB")
         cache_path = os.path.join(_PREVIEW_DIR, f"gemini-{voice}-{key}.{extension}")
+    if isinstance(tts_service, MistralTTSService):
+        key = tts_service.get_cache_key(_PREVIEW_TEXT, voice, "en-GB")
+        cache_path = os.path.join(_PREVIEW_DIR, f"mistral-{voice}-{key}.{extension}")
     if isinstance(tts_service, OpenAITTSService):
         key = tts_service.get_cache_key(_PREVIEW_TEXT, voice)
         cache_path = os.path.join(_PREVIEW_DIR, f"{voice}-{key}.{extension}")
 
     if not os.path.exists(cache_path):
         os.makedirs(_PREVIEW_DIR, exist_ok=True)
-        if isinstance(tts_service, GeminiTTSService):
+        if isinstance(tts_service, (GeminiTTSService, MistralTTSService)):
             audio = await tts_service.synthesize(_PREVIEW_TEXT, voice, language="en-GB")
         else:
             audio = await tts_service.synthesize(_PREVIEW_TEXT, voice)

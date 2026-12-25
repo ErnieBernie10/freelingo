@@ -1768,6 +1768,7 @@
     "provider_openai": "Yöneticinin yapılandırdığı modeli kullanan OpenAI hizmeti. OPENAI_API_KEY gerektirir ve kullanım ücreti oluşabilir.",
     "provider_anthropic": "Anthropic Claude. ANTHROPIC_API_KEY gerektirir.",
     "provider_deepseek": "DeepSeek API. DEEPSEEK_API_KEY gerektirir.",
+    "provider_mistral": "Mistral AI API. MISTRAL_API_KEY gerektirir (Voxtral STT/TTS ile paylaşılır).",
     "q_invite": "Başka kişileri davet edebilir miyim?",
     "a_invite": "Evet. Yöneticiler, <adminLink>Yönetim → Kullanıcılar</adminLink> bölümünden doğrudan kullanıcı oluşturabilir veya 48 saat sonra geçerliliğini yitiren tek kullanımlık davet bağlantıları oluşturabilir. Herkese açık kayıt, sunucunun <code>ALLOW_REGISTRATION</code> ayarına bağlıdır.",
     "q_password": "Parolamı veya ana dilimi nasıl değiştiririm?",
